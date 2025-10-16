@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Visualizaciones interactivas de datos de población mundial usando Chart.js">
+  <meta name="keywords" content="visualización, datos, población, Chart.js, gráficos, interactivo">
+  <meta name="author" content="Estudiante - Bootcamp Data Analytics UVM">
+  
+  <title>Visualizaciones Interactivas de Población Mundial | Tema 5.3</title>
+  
+  <!-- Preload de recursos críticos -->
+  <link rel="preload" href="chart.min.js" as="script">
+  <link rel="preload" href="styles.css" as="style">
+  
+  <!-- Estilos -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Chart.js CDN con fallback local -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+  <script>
+    // Fallback si CDN falla
+    if (typeof Chart === 'undefined') {
+      document.write('<script src="chart.min.js"><\/script>');
+    }
+  </script>
+  
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+</head>
+<body>
+  <!-- Skip to main content para accesibilidad -->
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+  
+  <header class="main-header">
+    <div class="header-content">
+      <h1 class="main-title">
+        <span class="title-icon" aria-hidden="true">📊</span>
+        Visualizaciones Interactivas de Población Mundial
+      </h1>
+      <p class="header-subtitle">
+        Análisis dinámico de datos demográficos con filtros interactivos y múltiples tipos de visualización
+      </p>
+      <div class="header-stats">
+        <span class="stat-item">
+          <strong id="totalCountries">-</strong> países
+        </span>
+        <span class="stat-item">
+          <strong id="totalYears">-</strong> años
+        </span>
+        <span class="stat-item">
+          <strong id="totalRegions">-</strong> regiones
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="main-content">
+    <!-- Panel de controles mejorado -->
+    <section class="controls-panel" aria-labelledby="controls-title">
+      <h2 id="controls-title" class="section-title">Controles de Visualización</h2>
+      
+      <div class="controls-grid">
+        <div class="control-group">
+          <label for="regionSelect" class="control-label">
+            <span class="label-icon" aria-hidden="true">🌍</span>
+            Filtrar por Región
+          </label>
+          <select id="regionSelect" class="control-select" aria-describedby="region-help">
+            <option value="all">Todas las regiones</option>
+            <option value="Americas">América</option>
+            <option value="Europe">Europa</option>
+            <option value="Asia">Asia</option>
+            <option value="Africa">África</option>
+            <option value="Oceania">Oceanía</option>
+          </select>
+          <small id="region-help" class="control-help">Selecciona una región para filtrar los datos</small>
+        </div>
+
+        <div class="control-group">
+          <label for="chartTypeSelect" class="control-label">
+            <span class="label-icon" aria-hidden="true">📈</span>
+            Tipo de Gráfico Principal
+          </label>
+          <select id="chartTypeSelect" class="control-select" aria-describedby="chart-type-help">
+            <option value="line">Líneas (Serie Temporal)</option>
+            <option value="bar">Barras</option>
+            <option value="area">Área</option>
+          </select>
+          <small id="chart-type-help" class="control-help">Cambia el tipo de visualización</small>
+        </div>
+
+        <div class="control-group">
+          <label for="yearRange" class="control-label">
+            <span class="label-icon" aria-hidden="true">📅</span>
+            Rango de Años
+          </label>
+          <div class="range-container">
+            <input type="range" id="yearRange" class="control-range" min="2018" max="2020" value="2020" 
+                   aria-describedby="year-help">
+            <span id="yearValue" class="range-value">2020</span>
+          </div>
+          <small id="year-help" class="control-help">Selecciona el año para el gráfico de torta</small>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button id="downloadPNG" class="btn btn-primary" aria-describedby="download-help">
+          <span class="btn-icon" aria-hidden="true">💾</span>
+          Descargar Gráfico Principal
+        </button>
+        <button id="downloadData" class="btn btn-secondary" aria-describedby="download-data-help">
+          <span class="btn-icon" aria-hidden="true">📄</span>
+          Exportar Datos
+        </button>
+        <button id="resetFilters" class="btn btn-outline" aria-describedby="reset-help">
+          <span class="btn-icon" aria-hidden="true">🔄</span>
+          Restablecer Filtros
+        </button>
+      </div>
+      
+      <small id="download-help" class="control-help">Descarga el gráfico principal como imagen PNG</small>
+      <small id="download-data-help" class="control-help">Exporta los datos filtrados como CSV</small>
+      <small id="reset-help" class="control-help">Restaura todos los filtros a sus valores por defecto</small>
+    </section>
+
+    <!-- Panel de estado mejorado -->
+    <div id="status" class="status-panel" aria-live="polite" aria-atomic="true" role="status">
+      <div class="status-content">
+        <span class="status-icon" aria-hidden="true">⏳</span>
+        <span class="status-text">Inicializando visualizaciones...</span>
+      </div>
+    </div>
+
+    <!-- Sección de gráficos mejorada -->
+    <section class="charts-section" aria-labelledby="charts-title">
+      <h2 id="charts-title" class="section-title">Visualizaciones de Datos</h2>
+      
+      <div class="charts-grid">
+        <article class="chart-card primary-chart">
+          <header class="chart-header">
+            <h3 class="chart-title">
+              <span class="chart-icon" aria-hidden="true">📈</span>
+              Evolución Poblacional por País
+            </h3>
+            <div class="chart-actions">
+              <button class="chart-action-btn" id="toggleLineChart" title="Mostrar/ocultar países">
+                <span aria-hidden="true">👁️</span>
+              </button>
+              <button class="chart-action-btn" id="fullscreenLineChart" title="Pantalla completa">
+                <span aria-hidden="true">⛶</span>
+              </button>
+            </div>
+          </header>
+          <div class="chart-container">
+            <canvas id="lineChart" 
+                    aria-label="Gráfico de evolución poblacional por país mostrando series temporales" 
+                    role="img"></canvas>
+          </div>
+          <div class="chart-legend" id="lineChartLegend" aria-label="Leyenda del gráfico de líneas"></div>
+        </article>
+
+        <article class="chart-card secondary-chart">
+          <header class="chart-header">
+            <h3 class="chart-title">
+              <span class="chart-icon" aria-hidden="true">🥧</span>
+              Distribución por Continente
+            </h3>
+            <div class="chart-actions">
+              <button class="chart-action-btn" id="togglePieChart" title="Mostrar/ocultar segmentos">
+                <span aria-hidden="true">👁️</span>
+              </button>
+              <button class="chart-action-btn" id="fullscreenPieChart" title="Pantalla completa">
+                <span aria-hidden="true">⛶</span>
+              </button>
+            </div>
+          </header>
+          <div class="chart-container">
+            <canvas id="pieChart" 
+                    aria-label="Gráfico de distribución poblacional por continente" 
+                    role="img"></canvas>
+          </div>
+          <div class="chart-legend" id="pieChartLegend" aria-label="Leyenda del gráfico de torta"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Panel de estadísticas -->
+    <section class="stats-panel" aria-labelledby="stats-title">
+      <h2 id="stats-title" class="section-title">Estadísticas del Conjunto de Datos</h2>
+      <div class="stats-grid" id="statsGrid">
+        <!-- Las estadísticas se generarán dinámicamente -->
+      </div>
+    </section>
+
+    <!-- Sección de información mejorada -->
+    <section class="info-section" aria-labelledby="info-title">
+      <h2 id="info-title" class="section-title">Acerca de este Proyecto</h2>
+      
+      <div class="info-content">
+        <div class="info-card">
+          <h3 class="info-card-title">
+            <span class="info-icon" aria-hidden="true">📊</span>
+            Fuente de Datos
+          </h3>
+          <p>Este proyecto utiliza un conjunto de datos de ejemplo ubicado en <code>data/datos_poblacion.csv</code> que contiene información demográfica de países seleccionados para los años 2018-2020.</p>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">
+            <span class="info-icon" aria-hidden="true">🎯</span>
+            Funcionalidades
+          </h3>
+          <ul class="feature-list">
+            <li>Filtrado interactivo por región geográfica</li>
+            <li>Múltiples tipos de visualización (líneas, barras, área)</li>
+            <li>Tooltips informativos y leyendas interactivas</li>
+            <li>Exportación de gráficos y datos</li>
+            <li>Diseño responsive y accesible</li>
+          </ul>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">
+            <span class="info-icon" aria-hidden="true">🔧</span>
+            Tecnologías Utilizadas
+          </h3>
+          <div class="tech-stack">
+            <span class="tech-badge">HTML5</span>
+            <span class="tech-badge">CSS3</span>
+            <span class="tech-badge">JavaScript ES6+</span>
+            <span class="tech-badge">Chart.js 4.4.0</span>
+            <span class="tech-badge">Responsive Design</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="main-footer">
+    <div class="footer-content">
+      <div class="footer-info">
+        <p class="footer-text">
+          <strong>Proyecto de Visualización de Datos</strong><br>
+          Tema 5.3 - Bibliotecas de Visualización en la Web<br>
+          Bootcamp Data Analytics UVM IBAKTOR
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#main-content" class="footer-link">Volver arriba</a>
+        <span class="footer-separator">•</span>
+        <span class="footer-version">v2.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal para pantalla completa -->
+  <div id="fullscreenModal" class="modal" role="dialog" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle" class="modal-title">Gráfico en Pantalla Completa</h3>
+        <button id="closeModal" class="modal-close" aria-label="Cerrar modal">
+          <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <canvas id="fullscreenChart" aria-label="Gráfico en pantalla completa"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

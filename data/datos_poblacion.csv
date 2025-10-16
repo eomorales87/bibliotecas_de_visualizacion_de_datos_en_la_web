@@ -1,0 +1,28 @@
+pais,continente,region,anio,valor
+Mexico,Americas,Americas,2018,126190788
+Mexico,Americas,Americas,2019,127575529
+Mexico,Americas,Americas,2020,128932753
+Brazil,Americas,Americas,2018,209288278
+Brazil,Americas,Americas,2019,211049527
+Brazil,Americas,Americas,2020,212559417
+United States,Americas,Americas,2018,327167434
+United States,Americas,Americas,2019,328239523
+United States,Americas,Americas,2020,331002651
+Spain,Europe,Europe,2018,46754778
+Spain,Europe,Europe,2019,46733038
+Spain,Europe,Europe,2020,46754778
+Germany,Europe,Europe,2018,82905782
+Germany,Europe,Europe,2019,83783942
+Germany,Europe,Europe,2020,83166711
+China,Asia,Asia,2018,1392730000
+China,Asia,Asia,2019,1397715000
+China,Asia,Asia,2020,1402112000
+India,Asia,Asia,2018,1354051854
+India,Asia,Asia,2019,1366417754
+India,Asia,Asia,2020,1380004385
+Nigeria,Africa,Africa,2018,195874740
+Nigeria,Africa,Africa,2019,200963599
+Nigeria,Africa,Africa,2020,206139589
+Australia,Oceania,Oceania,2018,25203198
+Australia,Oceania,Oceania,2019,25687041
+Australia,Oceania,Oceania,2020,25499884
